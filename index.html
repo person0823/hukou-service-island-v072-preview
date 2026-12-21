@@ -133,7 +133,7 @@ const DATA={
 };
 
 const scene=new THREE.Scene();
-scene.fog=new THREE.Fog(0xbfe0f2,42,110);
+scene.fog=new THREE.Fog(0xa8d4f0,55,130);
 // Dreamy sunset sky: lavender-blue up top melting into peach-gold at the horizon.
 const skyCanvas=document.createElement('canvas');skyCanvas.width=16;skyCanvas.height=512;
 {const ctx=skyCanvas.getContext('2d');const grad=ctx.createLinearGradient(0,0,0,512);
@@ -623,6 +623,12 @@ function centralOffice(){
  // tower vertical glass strips
  for(const tx of [3.05,3.68])for(let i=0;i<6;i++)box(.42,.62,.06,glass,tx,1.1+i*.72,3.32);
  for(let i=0;i<5;i++)box(.4,.6,.06,glass,-3.6,1.3+i*.72,.42);
+ // extra windows: upper rear block front, sides, rear, left tower side
+ for(let i=0;i<6;i++){const x=-2.9+i*1.18;box(.9,.85,.06,darkGlass,x,3.35,1.12);box(.93,.05,.05,mat(0x303e43),x,3.35,1.16);box(1.0,.07,.28,mat(0xd8d8ce),x,3.86,1.22);addWindowGlow(g,.75,.7,x,3.35,1.17)}
+ for(let i=0;i<4;i++){const z=-2.6+i*1.15;box(.06,.85,.9,darkGlass,-3.52,3.3,z);box(.06,.85,.9,darkGlass,-3.52,2.1,z)}
+ for(let i=0;i<6;i++){const x=-2.9+i*1.18;box(.9,.85,.06,darkGlass,x,3.35,-3.32);box(.9,.8,.06,darkGlass,x,2.1,-3.32);box(.9,.8,.06,darkGlass,x,1.0,-3.32)}
+ for(let i=0;i<5;i++){box(.06,.6,.4,glass,4.32,1.3+i*.72,.4);box(.06,.6,.4,glass,4.32,1.3+i*.72,1.8)}
+ for(let i=0;i<5;i++){box(.06,.6,.4,glass,-4.37,1.3+i*.72,-.6)}
  // entrance canopy + glass doors
  const canopy=box(2.5,.09,1.5,new THREE.MeshStandardMaterial({color:0x9fc6d4,roughness:.15,metalness:.2,transparent:true,opacity:.75}),1.55,2.15,3.05);
  canopy.rotation.x=.1;
@@ -664,7 +670,7 @@ function setupWorld(){
  const hemi=new THREE.HemisphereLight(0xddeef3,0x315467,2.1);scene.add(hemi);dayNightLights.hemi=hemi;
  const sun=new THREE.DirectionalLight(0xffe3b3,3.6);sun.position.set(16,20,-8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-22;sun.shadow.camera.right=22;sun.shadow.camera.top=22;sun.shadow.camera.bottom=-22;scene.add(sun);dayNightLights.sun=sun;
  const fill=new THREE.DirectionalLight(0xb7d8ee,.7);fill.position.set(-15,8,12);scene.add(fill);dayNightLights.fill=fill;
- const water=new THREE.Mesh(new THREE.CircleGeometry(75,96),mat(0xa9cfe4,.9));water.material.depthWrite=false;dayNightLights.water=water;water.rotation.x=-Math.PI/2;water.position.y=-.36;water.receiveShadow=true;scene.add(water);
+ const water=new THREE.Mesh(new THREE.CircleGeometry(75,96),mat(0x4a90c4,.9));water.material.depthWrite=false;dayNightLights.water=water;water.rotation.x=-Math.PI/2;water.position.y=-6.8;water.receiveShadow=true;scene.add(water);
  // concentric subtle water rings
  for(let r=25;r<60;r+=8){const ring=new THREE.Mesh(new THREE.RingGeometry(r,r+.035,96),new THREE.MeshBasicMaterial({color:0x7ba1af,transparent:true,opacity:.12,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=-.34;scene.add(ring)}
  // Quiet navigation buoys add scale to the surrounding sea without competing with service labels.
@@ -688,9 +694,9 @@ function setupWorld(){
   const rand=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
   for(let i=0;i<260;i++){
    const a=rand(i*3+1)*Math.PI*2,rr=Math.sqrt(rand(i*3+2))*16.5;
-   const puff=new THREE.Mesh(mistGeo,new THREE.MeshBasicMaterial({map:mistTex,color:i%3?0xdce8fa:0xbccfec,transparent:true,opacity:.14+rand(i*7+3)*.16,depthWrite:false,side:THREE.DoubleSide}));
+   const puff=new THREE.Mesh(mistGeo,new THREE.MeshBasicMaterial({map:mistTex,color:i%3?0xdce8fa:0xbccfec,transparent:true,opacity:.05+rand(i*7+3)*.07,depthWrite:false,side:THREE.DoubleSide}));
    puff.scale.set(3.4+rand(i*5+4)*2.8,2.1+rand(i*5+5)*1.8,1);
-   puff.position.set(Math.cos(a)*rr,-1.69+rand(i*3+3)*.26,Math.sin(a)*rr);
+   puff.position.set(Math.cos(a)*rr,-4.6+rand(i*3+3)*.5,Math.sin(a)*rr);
    puff.rotation.x=-Math.PI/2;puff.rotation.z=rand(i*11+7)*Math.PI;
    puff.renderOrder=2;scene.add(puff);nightObjects.push(puff);mistPatches.push({puff,x:puff.position.x,z:puff.position.z,rot:puff.rotation.z,phase:rand(i*13+9)*6.28,speed:.16+rand(i*17+4)*.20,amp:1.7+rand(i*19+6)*1.7});
   }
@@ -701,7 +707,7 @@ function setupWorld(){
   const crand=i=>{const x=Math.sin(i*91.7+17.3)*43758.5453;return x-Math.floor(x)};
   for(let ci=0;ci<34;ci++){
    const a=crand(ci*3+1)*Math.PI*2,rr=6+Math.sqrt(crand(ci*3+2))*17;
-   const cx=Math.cos(a)*rr,cz=Math.sin(a)*rr,cy=-5.2-crand(ci*5+3)*1.8;
+   const cx=Math.cos(a)*rr,cz=Math.sin(a)*rr,cy=-7.0-crand(ci*5+3)*1.6;
    const cluster=new THREE.Group();
    for(let k=0;k<5;k++){const r=.9+crand(ci*7+k)*1.1;
     const puff=new THREE.Mesh(new THREE.SphereGeometry(r,14,11),cloudMat);
@@ -929,7 +935,7 @@ document.querySelector('#day').onclick=()=>{
  if(L.hemi){L.hemi.intensity=night?.55:2.1;L.hemi.color.set(night?0x8fb4e8:0xddeef3);L.hemi.groundColor.set(night?0x2a3550:0x315467);}
  if(L.sun){L.sun.intensity=night?1.15:3.6;L.sun.color.set(night?0xcfe0ff:0xffedcf);}
  if(L.fill){L.fill.intensity=night?.30:.7;L.fill.color.set(night?0xffb36b:0xb7d8ee);}
- if(L.water)L.water.material.color.set(night?0x2c3d63:0xa9cfe4);
+ if(L.water)L.water.material.color.set(night?0x2c3d63:0x4a90c4);
  nightOnlyObjects.forEach(o=>o.visible=true);
  if(L.moon)L.moon.visible=!night;
  if(L.crescent)L.crescent.visible=night;
