@@ -190,7 +190,7 @@ function mobileHomePose(){if(!isMobileUI()||!orbitGroup.children.length)return n
   return {fov,target,position,maxDistance:Math.max(64,distance+10)};
  }const landscape=isMobileLandscape(),canvas=renderer.domElement.getBoundingClientRect(),top=document.querySelector('#top').getBoundingClientRect(),hint=document.querySelector('#hint').getBoundingClientRect(),credit=document.querySelector('#credit').getBoundingClientRect();const bounds=new THREE.Box3();if(landscape){bounds.setFromObject(orbitGroup);}else{for(const group of islandGroups){group.updateWorldMatrix(true,true);bounds.union(new THREE.Box3().setFromObject(group));const label=group.children.find(child=>child.isCSS2DObject);if(label){label.updateWorldMatrix(true,false);bounds.expandByPoint(label.getWorldPosition(new THREE.Vector3()));}}const office=clickable.find(group=>group.userData.type==='office');if(office){office.updateWorldMatrix(true,true);bounds.union(new THREE.Box3().setFromObject(office));}}if(landscape){for(const group of islandGroups){const label=group.children.find(child=>child.isCSS2DObject);if(label){label.updateWorldMatrix(true,false);bounds.expandByPoint(label.getWorldPosition(new THREE.Vector3()));}}}bounds.expandByPoint(new THREE.Vector3(-4.85,-4.85,-4.85));bounds.expandByPoint(new THREE.Vector3(4.85,4.75,4.85));const sphere=bounds.getBoundingSphere(new THREE.Sphere());sphere.radius=Math.max(1,sphere.radius*1.12);const fov=landscape?60:72,aspect=Math.max(.35,canvas.width/Math.max(1,canvas.height)),vertical=THREE.MathUtils.degToRad(fov/2),horizontal=Math.atan(Math.tan(vertical)*aspect);const usableTop=Math.max(canvas.top+8,top.bottom+8),usableBottom=Math.min(canvas.bottom-8,...[hint,credit].filter(r=>r.width&&r.height).map(r=>r.top-8)),usableFraction=THREE.MathUtils.clamp((usableBottom-usableTop)/Math.max(1,canvas.height),.34,1);const fitAngle=Math.max(.08,Math.min(vertical*usableFraction,horizontal)*.88),distance=Math.max(sphere.radius*1.8,sphere.radius/Math.sin(fitAngle)*1.06),direction=new THREE.Vector3(0,.52,1).normalize(),screenUp=new THREE.Vector3(0,1,0).addScaledVector(direction,-direction.y).normalize(),ndcY=1-2*((usableTop+usableBottom)/2-canvas.top)/Math.max(1,canvas.height),target=sphere.center.clone().addScaledVector(screenUp,-ndcY*distance*Math.tan(vertical)),position=target.clone().addScaledVector(direction,distance);return {fov,target,position,maxDistance:Math.max(64,distance+8)};}function setMobileHomeView(){const pose=mobileHomePose();if(!pose)return;camera.fov=pose.fov;camera.position.copy(pose.position);controls.target.copy(pose.target);controls.maxDistance=pose.maxDistance;controls.minDistance=8;camera.updateProjectionMatrix();controls.update();mobileUserMoved=false;}
 controls.addEventListener('start',()=>{if(isMobileUI())mobileUserMoved=true;});
-const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();const clickable=[];const islandGroups=[];const labels=[];const nightMaterials=[];const nightLights=[];const nightObjects=[];const animatedPeople=[];const animatedVehicles=[];const flyers=[];const nightOnlyObjects=[];const dayNightLights={};const mistPatches=[];const themeNightMaterials=[];const orbitGroup=new THREE.Group();scene.add(orbitGroup);
+const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();const clickable=[];const islandGroups=[];const labels=[];const nightMaterials=[];const nightLights=[];const nightObjects=[];const animatedPeople=[];const animatedVehicles=[];const flyers=[];const boats=[];const nightOnlyObjects=[];const dayNightLights={};const mistPatches=[];const themeNightMaterials=[];const orbitGroup=new THREE.Group();scene.add(orbitGroup);
 const panel=document.querySelector('#panel'),body=document.querySelector('#panelBody'),toast=document.querySelector('#toast');
 function syncMobilePanelLayout(){const enabled=isMobileLandscape()&&panel.classList.contains('open');document.body.classList.toggle('mobile-landscape-card',enabled);labelRenderer.domElement.classList.toggle('mobile-landscape-card',enabled);}
 function syncPanelBounds(){const brandRect=document.querySelector('.brand').getBoundingClientRect(),statusRect=document.querySelector('#statusCard').getBoundingClientRect(),gap=Math.max(4,Math.round(statusRect.top-brandRect.bottom));if(!isMobileUI()){const controlsRect=document.querySelector('.controls').getBoundingClientRect(),hintRect=document.querySelector('#hint').getBoundingClientRect();panel.style.top=`${Math.max(8,Math.round(controlsRect.bottom+gap))}px`;panel.style.bottom=`${Math.max(9,Math.round(window.innerHeight-hintRect.bottom))}px`;}else{const creditRect=document.querySelector('#credit').getBoundingClientRect();document.querySelector('#hint').style.bottom=`calc(${Math.ceil(creditRect.height+9+gap)}px + env(safe-area-inset-bottom,0px))`;const creditEl=document.querySelector('#credit');creditEl.style.top='';if(isMobileLandscape()){creditEl.style.left=`${Math.round(statusRect.left)}px`;creditEl.style.width=`${Math.round(statusRect.width)}px`;}else{creditEl.style.left='';creditEl.style.width='';}if(isMobileLandscape()&&panel.classList.contains('open')){panel.style.top='8px';panel.style.bottom='8px';}else{panel.style.top='auto';panel.style.bottom='calc(9px + env(safe-area-inset-bottom,0px))';}}}
@@ -434,6 +434,28 @@ function addThemeScene(g,id,seed){
   walkPerson(g,0xf0c24b,0x8a4a5a,1.60,.28,4.2,-1,0xf6d2b0);
  }
 }
+function addBoats(){
+ for(let i=0;i<6;i++){
+  const boat=new THREE.Group();
+  const hull=new THREE.Mesh(new THREE.SphereGeometry(.85,14,10),flat(0x4a2a7a));
+  hull.scale.set(1.5,.32,.62);hull.castShadow=true;boat.add(hull);
+  const mast=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,1.5,6),flat(0x3a2050));
+  mast.position.set(-.1,.75,0);boat.add(mast);
+  const sail=new THREE.Mesh(new THREE.PlaneGeometry(.85,1.15,6,1),new THREE.MeshStandardMaterial({color:0x9fd8e8,side:THREE.DoubleSide,roughness:.8,flatShading:true}));
+  const sp=sail.geometry.attributes.position;
+  for(let v=0;v<sp.count;v++)sp.setZ(v,Math.sin((sp.getX(v)/.85+.5)*Math.PI)*.16);
+  sail.geometry.computeVertexNormals();
+  sail.position.set(.32,.82,0);boat.add(sail);
+  const puff=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),flat(0xffffff));
+  puff.position.set(-.75,.28,0);puff.scale.y=.8;boat.add(puff);
+  const lampMat=new THREE.MeshStandardMaterial({color:0xffd23c,emissive:0xffc46b,emissiveIntensity:0});
+  lampMat.userData.nightOnly=true;themeNightMaterials.push(lampMat);
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),lampMat);
+  lamp.position.set(1.25,.18,0);boat.add(lamp);
+  orbitGroup.add(boat);
+  boats.push({obj:boat,radius:13.5+(i%3)*2.4,height:-3.2-(i%2)*1.1,speed:.05+(i%3)*.012,phase:i*1.05,dir:i%2?1:-1});
+ }
+}
 function addFlyers(){
  const birdColors=[0xe8eef4,0xbcd2e8,0xf2d7c9,0x9fb6cc];
  for(let i=0;i<9;i++){
@@ -496,6 +518,12 @@ function animateLife(t){
   m.puff.position.x=m.x+Math.sin(t*m.speed+m.phase)*m.amp;
   m.puff.position.z=m.z+Math.cos(t*m.speed*.8+m.phase)*m.amp*.75;
   m.puff.rotation.z=m.rot+t*.05*(m.phase>3.14?1:-1);
+ }
+ for(const b of boats){
+  const ang=b.phase+t*b.speed*b.dir;
+  b.obj.position.set(Math.cos(ang)*b.radius,b.height+Math.sin(t*.9+b.phase)*.18,Math.sin(ang)*b.radius);
+  b.obj.rotation.y=Math.atan2(-Math.sin(ang)*b.dir,Math.cos(ang)*b.dir);
+  b.obj.rotation.z=Math.sin(t*1.1+b.phase)*.05;
  }
  for(const f of flyers){
   const ang=f.phase+t*f.speed*f.dir;
@@ -959,11 +987,11 @@ document.querySelector('#day').onclick=()=>{
  nightLights.forEach(l=>{if(l.userData.nightLamp)l.intensity=night?2.0:.45;});
  nightObjects.forEach(o=>o.material.emissiveIntensity=night?.48:.35);
  nightMaterials.forEach(m=>{m.opacity=night?1:0;if(m.emissiveIntensity!==undefined)m.emissiveIntensity=night?2.4:0;});
- themeNightMaterials.forEach(m=>{m.opacity=night?1:.85;if(m.emissiveIntensity!==undefined)m.emissiveIntensity=m.emissiveMap?(night?1.4:0):(night?2.3:1.8);});
+ themeNightMaterials.forEach(m=>{m.opacity=night?1:.85;if(m.emissiveIntensity!==undefined)m.emissiveIntensity=(m.emissiveMap||m.userData.nightOnly)?(night?1.6:0):(night?2.3:1.8);});
  bridgeGlassMats.forEach(m=>{m.emissiveIntensity=night?1.5:0;m.opacity=night?.82:1;m.roughness=night?.25:.92});toastMsg(night?'夜間模式，發光玻璃橋點亮了':'日間模式');
 };
 document.querySelector('#statusCard').addEventListener('click',event=>{if(event.target.closest('[data-queue-query]'))refreshQueue();});
-scene.background=daySkyTexture;setupWorld();addFlyers();if(isMobileUI()){resizeScene();setMobileHomeView();}refreshOfficeStatus();refreshSourceAudit();requestAnimationFrame(syncPanelBounds);setInterval(refreshOfficeStatus,60000);
+scene.background=daySkyTexture;setupWorld();addFlyers();addBoats();if(isMobileUI()){resizeScene();setMobileHomeView();}refreshOfficeStatus();refreshSourceAudit();requestAnimationFrame(syncPanelBounds);setInterval(refreshOfficeStatus,60000);
 function resizeScene(){syncMobilePanelLayout();const r=document.querySelector('#app').getBoundingClientRect(),w=Math.max(1,Math.round(r.width||window.innerWidth)),h=Math.max(1,Math.round(r.height||window.innerHeight));camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,isMobileUI()?1.25:1.6));renderer.setSize(w,h);composer.setSize(w,h);labelRenderer.setSize(w,h);webglDetails.canvasWidth=renderer.domElement.width;webglDetails.canvasHeight=renderer.domElement.height;}
 let mobileResizeTimer=0,lastMobileLandscape=isMobileLandscape();function handleMobileResize(){const nowMobile=isMobileUI(),nowLandscape=isMobileLandscape(),viewportChanged=nowMobile!==wasMobileViewport,orientationChanged=nowMobile&&nowLandscape!==lastMobileLandscape;if(viewportChanged){if(!nowMobile){camera.fov=42;camera.position.set(0,15.5,28);controls.target.set(0,0,0);controls.maxDistance=43;mobileFocusedGroup=null;mobileUserMoved=false;}wasMobileViewport=nowMobile;}lastMobileLandscape=nowLandscape;syncMobilePanelLayout();resizeScene();syncPanelBounds();clearTimeout(mobileResizeTimer);if(nowMobile&&(orientationChanged||viewportChanged||!mobileUserMoved)){mobileResizeTimer=setTimeout(()=>{syncMobilePanelLayout();resizeScene();syncPanelBounds();if(mobileFocusedGroup)flyToIsland(mobileFocusedGroup,true);else setMobileHomeView();},180);}} window.addEventListener('resize',handleMobileResize);window.visualViewport?.addEventListener('resize',handleMobileResize);window.addEventListener('orientationchange',()=>setTimeout(handleMobileResize,120));
 let renderFailureReported=false;function loop(){requestAnimationFrame(loop);animateTween();animateLife(performance.now()/1000);controls.update();try{composer.render();labelRenderer.render(scene,camera)}catch(error){if(!renderFailureReported){renderFailureReported=true;webglAlert.textContent='3D 場景繪製失敗，請重新載入頁面。';webglAlert.style.display='block';console.error('[戶政服務島] 場景繪製失敗',error,window.__hukou3DCheck())}}}loop();
