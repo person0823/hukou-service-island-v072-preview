@@ -142,7 +142,7 @@ ctx.fillStyle=grad;ctx.fillRect(0,0,16,512);}
 const skyTexture=new THREE.CanvasTexture(skyCanvas);skyTexture.colorSpace=THREE.SRGBColorSpace;
 const daySkyCanvas=document.createElement('canvas');daySkyCanvas.width=16;daySkyCanvas.height=512;
 {const ctx=daySkyCanvas.getContext('2d');const grad=ctx.createLinearGradient(0,0,0,512);
-grad.addColorStop(0,'#3f8fd2');grad.addColorStop(.45,'#7ec3ee');grad.addColorStop(.75,'#bfe6fa');grad.addColorStop(1,'#eef9ff');
+grad.addColorStop(0,'#2f9be8');grad.addColorStop(.45,'#63c7f7');grad.addColorStop(.75,'#a5e3ff');grad.addColorStop(1,'#dff6ff');
 ctx.fillStyle=grad;ctx.fillRect(0,0,16,512);}
 const daySkyTexture=new THREE.CanvasTexture(daySkyCanvas);daySkyTexture.colorSpace=THREE.SRGBColorSpace;
 const darkSkyCanvas=document.createElement('canvas');darkSkyCanvas.width=16;darkSkyCanvas.height=512;
@@ -156,7 +156,8 @@ const mobileViewport=matchMedia('(max-width:800px)').matches;
 let renderer=null;let rendererInitError=null;
 for(const options of [{antialias:!mobileViewport,powerPreference:mobileViewport?'default':'high-performance',failIfMajorPerformanceCaveat:false},{antialias:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false}]){try{renderer=new THREE.WebGLRenderer(options);break}catch(error){rendererInitError=error;console.error('[戶政服務島] WebGL renderer 初始化失敗',error)}}
 if(!renderer){const errorPanel=document.createElement('div');errorPanel.style.cssText='position:fixed;z-index:9999;left:16px;right:16px;top:16px;padding:16px;border-radius:14px;background:#fff;color:#19324d;font:14px/1.6 sans-serif;box-shadow:0 8px 30px #0005';errorPanel.innerHTML='<b>3D 場景目前無法啟動</b><p>瀏覽器未能建立可用的 WebGL 圖形環境。請確認瀏覽器硬體加速已開啟，並嘗試重新載入。</p><button type="button" style="padding:8px 12px" onclick="location.reload()">重新載入</button><details><summary>診斷資訊</summary><pre id="webglInitDetails"></pre></details>';document.body.appendChild(errorPanel);errorPanel.querySelector('#webglInitDetails').textContent=String(rendererInitError?.stack||rendererInitError||'未知初始化錯誤');window.__hukou3DCheck={ok:false,error:String(rendererInitError?.message||rendererInitError||'renderer init failed'),webgl2:!!window.WebGL2RenderingContext,webgl1:!!window.WebGLRenderingContext,userAgent:navigator.userAgent};throw rendererInitError||new Error('WebGL renderer init failed')}
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobileViewport?1.25:1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.debug.checkShaderErrors=true;renderer.debug.onShaderError=(gl,program,vertexShader,fragmentShader)=>{webglAlert.textContent='3D 圖形著色器編譯失敗，請重新載入或改用其他瀏覽器。';webglAlert.style.display='block';console.error('[戶政服務島] Shader 編譯或連結失敗',{programLog:gl.getProgramInfoLog(program),vertexLog:gl.getShaderInfoLog(vertexShader),fragmentLog:gl.getShaderInfoLog(fragmentShader)})};document.querySelector('#app').appendChild(renderer.domElement);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobileViewport?1.25:1.6));renderer.setSize(innerWidth,innerHeight);
+renderer.domElement.style.filter='saturate(1.35) contrast(1.04)';renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.debug.checkShaderErrors=true;renderer.debug.onShaderError=(gl,program,vertexShader,fragmentShader)=>{webglAlert.textContent='3D 圖形著色器編譯失敗，請重新載入或改用其他瀏覽器。';webglAlert.style.display='block';console.error('[戶政服務島] Shader 編譯或連結失敗',{programLog:gl.getProgramInfoLog(program),vertexLog:gl.getShaderInfoLog(vertexShader),fragmentLog:gl.getShaderInfoLog(fragmentShader)})};document.querySelector('#app').appendChild(renderer.domElement);
 const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));const bloomPass=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.50,.75,.78);composer.addPass(bloomPass);composer.addPass(new OutputPass());
 const webglContext=renderer.getContext();const webglDetails={ok:true,webglVersion:(window.WebGL2RenderingContext&&webglContext instanceof WebGL2RenderingContext)?2:1,dpr:window.devicePixelRatio||1,renderPixelRatio:renderer.getPixelRatio(),mobileViewport,canvasWidth:renderer.domElement.width,canvasHeight:renderer.domElement.height,maxFragmentUniformVectors:webglContext.getParameter(webglContext.MAX_FRAGMENT_UNIFORM_VECTORS),userAgent:navigator.userAgent};try{const ext=webglContext.getExtension('WEBGL_debug_renderer_info');webglDetails.gpu=ext?webglContext.getParameter(ext.UNMASKED_RENDERER_WEBGL):'GPU 資訊受瀏覽器隱私設定限制'}catch{webglDetails.gpu='GPU 資訊無法讀取'}window.__hukou3DCheck=()=>{let pointLightCount=0;scene.traverse(o=>{if(o.isPointLight)pointLightCount++});return {...webglDetails,pointLightCount,canvasRect:(()=>{const r=renderer.domElement.getBoundingClientRect();return {width:r.width,height:r.height}})(),contextLost:webglContext.isContextLost(),rendererInfo:renderer.info}};const debug3DPanel=document.createElement('pre');debug3DPanel.style.cssText='display:none;position:fixed;z-index:9998;left:8px;bottom:8px;max-width:calc(100vw - 16px);max-height:30vh;overflow:auto;padding:8px 10px;border-radius:8px;background:#102536dd;color:#fff;font:10px/1.4 monospace;white-space:pre-wrap;pointer-events:none';if(new URLSearchParams(location.search).has('debug3d')){debug3DPanel.style.display='block';document.body.appendChild(debug3DPanel);setInterval(()=>{const d=window.__hukou3DCheck();debug3DPanel.textContent='3D diagnostics\nWebGL '+d.webglVersion+' | DPR '+d.dpr+' / render '+d.renderPixelRatio+' | canvas '+d.canvasWidth+'×'+d.canvasHeight+'\nGPU: '+d.gpu+'\nFragment uniform vectors: '+d.maxFragmentUniformVectors+' | point lights: '+d.pointLightCount+'\nContext lost: '+d.contextLost},1000)}
 const webglAlert=document.createElement('div');webglAlert.style.cssText='display:none;position:fixed;z-index:9999;left:12px;right:12px;top:12px;padding:12px 14px;border-radius:12px;background:#fff5df;color:#694d1b;font:13px/1.5 sans-serif;box-shadow:0 4px 18px #0004';webglAlert.textContent='3D 圖形資源暫時中斷。請稍候，或重新載入頁面。';document.body.appendChild(webglAlert);renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();webglAlert.style.display='block';console.error('[戶政服務島] WebGL context lost',window.__hukou3DCheck())});renderer.domElement.addEventListener('webglcontextrestored',()=>{try{renderer.resetState();webglAlert.style.display='none';console.info('[戶政服務島] WebGL context restored')}catch(error){webglAlert.textContent='3D 圖形資源恢復失敗，請重新載入頁面。';webglAlert.style.display='block';console.error(error)}});
@@ -462,13 +463,14 @@ function addFlyers(){
   beak.rotation.x=Math.PI/2;beak.position.set(0,.08,.78);ptero.add(beak);
   const crest=new THREE.Mesh(new THREE.ConeGeometry(.09,.55,6),mat(0xa8524a,.85));
   crest.rotation.x=-.9;crest.position.set(0,.26,.34);ptero.add(crest);
-  const wingShape=new THREE.Shape();
-  wingShape.moveTo(0,0);wingShape.lineTo(1.65,.28);wingShape.lineTo(1.95,-.32);wingShape.lineTo(.55,-.42);wingShape.lineTo(0,-.25);wingShape.closePath();
-  const wingGeo=new THREE.ShapeGeometry(wingShape);
-  const wingMat=new THREE.MeshStandardMaterial({color:0x9a7256,roughness:.95,side:THREE.DoubleSide});
   const wingR=new THREE.Group(),wingL=new THREE.Group();
-  const wr=new THREE.Mesh(wingGeo,wingMat);wr.rotation.x=-Math.PI/2;wingR.add(wr);
-  const wl=new THREE.Mesh(wingGeo,wingMat);wl.rotation.x=-Math.PI/2;wl.scale.x=-1;wingL.add(wl);
+  for(const sgn of [-1,1]){const wing=sgn<0?wingL:wingR;
+   for(let f=0;f<9;f++){const len=.8+f*.16;
+    const feather=new THREE.Mesh(new THREE.ConeGeometry(.09,len,6),mat(f%2?0x9a7256:0xb98a64,.9));
+    feather.scale.z=.32;feather.rotation.z=sgn*(Math.PI/2-.10-f*.07);
+    feather.position.set(sgn*(.2+len/2*Math.cos(f*.07)),0,.16-f*.07);wing.add(feather)}
+   const covert=new THREE.Mesh(new THREE.SphereGeometry(.34,10,8),mat(0x8a6a52,.9));
+   covert.scale.set(1.7,.2,.85);covert.position.x=sgn*.4;wing.add(covert)}
   ptero.add(wingL,wingR);orbitGroup.add(ptero);
   flyers.push({obj:ptero,wingL,wingR,radius:15.5+i*2.2,height:1.1+i*.75,speed:.085+i*.012,phase:i*2.2+1,flap:3.4,dir:1});
  }
@@ -537,9 +539,9 @@ function addThemeProps(g,id,color){
 function makeIsland(d,pos){
  const g=new THREE.Group();g.position.set(pos.x,0,pos.z);g.scale.setScalar(.66);g.userData={type:'island',data:d};
  const seed=DATA.islands.indexOf(d)+1;
- const disc=new THREE.Mesh(new THREE.CylinderGeometry(2.1,2.1,.22,12),flat(0x3ed598));
+ const disc=new THREE.Mesh(new THREE.CylinderGeometry(2.1,2.1,.22,12),flat(0x2fe6a8));
  disc.position.y=.55;disc.castShadow=true;disc.receiveShadow=true;g.add(disc);
- const soil=new THREE.Mesh(new THREE.CylinderGeometry(2.1,1.85,.5,12),flat(0xff9f2e));
+ const soil=new THREE.Mesh(new THREE.CylinderGeometry(2.1,1.85,.5,12),flat(0xff8a1e));
  soil.position.y=.2;soil.castShadow=true;g.add(soil);
  const cone=new THREE.Mesh(new THREE.ConeGeometry(1.85,2.6,12),flat(0x8a5a3b));
  cone.rotation.x=Math.PI;cone.position.y=-1.35;cone.castShadow=true;g.add(cone);
@@ -588,11 +590,11 @@ function makeSuspensionBridge(a,b,opts={}){
 function makeBridge(a,b){makeSuspensionBridge(a,b,{width:.54,y:.43})}
 function makeRoad(a,b){makeSuspensionBridge(a,b,{width:.58,y:.43,trimA:1.48,trimB:1.48})}
 function makeCentralIsland(){
- const disc=new THREE.Mesh(new THREE.CylinderGeometry(4.35,4.35,.3,16),flat(0xffc93c));
+ const disc=new THREE.Mesh(new THREE.CylinderGeometry(4.35,4.35,.3,16),flat(0xffd23c));
  disc.position.y=.05;disc.castShadow=true;disc.receiveShadow=true;scene.add(disc);
- const grassTop=new THREE.Mesh(new THREE.CylinderGeometry(4.0,4.0,.18,16),flat(0x3ed598));
+ const grassTop=new THREE.Mesh(new THREE.CylinderGeometry(4.0,4.0,.18,16),flat(0x2fe6a8));
  grassTop.position.y=.28;grassTop.receiveShadow=true;scene.add(grassTop);
- const soil=new THREE.Mesh(new THREE.CylinderGeometry(4.35,3.9,.7,16),flat(0xff9f2e));
+ const soil=new THREE.Mesh(new THREE.CylinderGeometry(4.35,3.9,.7,16),flat(0xff8a1e));
  soil.position.y=-.45;soil.castShadow=true;scene.add(soil);
  const cone=new THREE.Mesh(new THREE.ConeGeometry(3.9,4.6,16),flat(0x8a5a3b));
  cone.rotation.x=Math.PI;cone.position.y=-3.1;cone.castShadow=true;scene.add(cone);
@@ -695,9 +697,9 @@ function setupWorld(){
   const mistTex=new THREE.CanvasTexture(mistCanvas);
   const mistGeo=new THREE.PlaneGeometry(1,1);
   const rand=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
-  for(let i=0;i<260;i++){
+  for(let i=0;i<90;i++){
    const a=rand(i*3+1)*Math.PI*2,rr=Math.sqrt(rand(i*3+2))*16.5;
-   const puff=new THREE.Mesh(mistGeo,new THREE.MeshBasicMaterial({map:mistTex,color:i%3?0xdce8fa:0xbccfec,transparent:true,opacity:.05+rand(i*7+3)*.07,depthWrite:false,side:THREE.DoubleSide}));
+   const puff=new THREE.Mesh(mistGeo,new THREE.MeshBasicMaterial({map:mistTex,color:i%3?0xdce8fa:0xbccfec,transparent:true,opacity:.03+rand(i*7+3)*.04,depthWrite:false,side:THREE.DoubleSide}));
    puff.scale.set(3.4+rand(i*5+4)*2.8,2.1+rand(i*5+5)*1.8,1);
    puff.position.set(Math.cos(a)*rr,-6.2+rand(i*3+3)*.4,Math.sin(a)*rr);
    puff.rotation.x=-Math.PI/2;puff.rotation.z=rand(i*11+7)*Math.PI;
@@ -708,8 +710,8 @@ function setupWorld(){
  {
   const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,emissive:0xbfd9ea,emissiveIntensity:.25});
   const crand=i=>{const x=Math.sin(i*91.7+17.3)*43758.5453;return x-Math.floor(x)};
-  for(let ci=0;ci<26;ci++){
-   const a=crand(ci*3+1)*Math.PI*2,rr=14+Math.sqrt(crand(ci*3+2))*14;
+  for(let ci=0;ci<18;ci++){
+   const a=crand(ci*3+1)*Math.PI*2,rr=18+Math.sqrt(crand(ci*3+2))*12;
    const cx=Math.cos(a)*rr,cz=Math.sin(a)*rr,cy=-9.5-crand(ci*5+3)*1.4;
    const cluster=new THREE.Group();
    for(let k=0;k<5;k++){const r=.9+crand(ci*7+k)*1.1;
