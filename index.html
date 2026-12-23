@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>戶政服務島 v0.73｜服務資訊整合</title>
+<title>戶政服務島 v0.74｜服務資訊整合</title>
 <style>
 :root{--ink:#19324d;--muted:#6d7d8c;--panel:rgba(255,255,255,.94);--line:#dfe7ec;--sea:#24566e}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink)}
@@ -103,7 +103,7 @@ body{background:#173f56}#app{position:fixed;inset:0}canvas{display:block}
 <body>
 <div id="app"></div>
 <div id="top">
-  <div class="brandGroup"><div class="brand"><b class="brandTitle">🏝️ 戶政服務島 <small>非官方</small></b><span>從生活需求找到戶政服務｜v0.73</span><div id="festivalGreeting"></div></div><div id="statusCard" class="statusCard" role="status" aria-live="polite"></div></div>
+  <div class="brandGroup"><div class="brand"><b class="brandTitle">🏝️ 戶政服務島 <small>非官方</small></b><span>從生活需求找到戶政服務｜v0.74</span><div id="festivalGreeting"></div></div><div id="statusCard" class="statusCard" role="status" aria-live="polite"></div></div>
   <form class="search" id="search"><input id="q" placeholder="想找什麼？例如：搬家、身分證、寶寶出生…"><button>搜尋</button></form>
   <div class="controls"><button id="home">↗ 全景</button><button id="day">☾ 夜景</button></div>
 </div>
@@ -123,8 +123,14 @@ body{background:#173f56}#app{position:fixed;inset:0}canvas{display:block}
 </div></div>
 <script>(function(){
  var now=new Date(),m=now.getMonth()+1,d=now.getDate();
- var christmas=(m===12&&d>=22&&d<=28);
- if(christmas){
+ var fest=new URLSearchParams(location.search).get('festival');
+ var christmas=fest?fest==='christmas':(m===12&&d>=22&&d<=28);
+ var newyear=fest?fest==='newyear':((m===12&&d>=29)||(m===1&&d<=3));
+ if(newyear){
+  var g=document.getElementById('festivalGreeting');g.textContent='🎆 新年快樂';g.style.display='block';
+  document.getElementById('welcomeGreeting').textContent='🎆 新年快樂';
+  document.getElementById('welcomeDecor').textContent='🎆 ✨ 🎉 🧨 🏮';
+ }else if(christmas){
   var g=document.getElementById('festivalGreeting');g.textContent='🎄 聖誕節快樂';g.style.display='block';
   document.getElementById('welcomeGreeting').textContent='🎄 聖誕節快樂';
   document.getElementById('welcomeDecor').textContent='🎄 🔔 ⭐ 🎁 🦌';
@@ -512,7 +518,8 @@ function addBoats(){
  }
 }
 const christmasGroups=[];const christmasLightMats=[];let christmasSnow=null,christmasSleigh=null;
-function isChristmasPeriod(date=new Date()){return date.getMonth()===11&&date.getDate()>=22&&date.getDate()<=28;}
+const festivalOverride=new URLSearchParams(location.search).get('festival');
+function isChristmasPeriod(date=new Date()){if(festivalOverride)return festivalOverride==='christmas';return date.getMonth()===11&&date.getDate()>=22&&date.getDate()<=28;}
 function addChristmasDecor(){
  const bulbColors=[0xff4757,0xffd23c,0x2ed573,0x54a0ff,0xff9ff3];
  bulbColors.forEach((c,i)=>{const m=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1.2,roughness:.4});m.userData.phase=i*1.3;christmasLightMats.push(m);});
@@ -589,6 +596,53 @@ function addChristmasDecor(){
  sleigh.scale.setScalar(.9);scene.add(sleigh);christmasSleigh=sleigh;christmasGroups.push(sleigh);
  const show=isChristmasPeriod();christmasGroups.forEach(g=>g.visible=show);
 }
+const newYearGroups=[];const fireworkBursts=[];const newYearLanterns=[];
+function isNewYearPeriod(date=new Date()){if(festivalOverride)return festivalOverride==='newyear';const m=date.getMonth(),d=date.getDate();return (m===11&&d>=29)||(m===0&&d<=3);}
+function addNewYearDecor(){
+ const group=new THREE.Group();
+ // red lanterns bobbing above each outer island
+ const lanternMat=new THREE.MeshStandardMaterial({color:0xd93a2b,emissive:0xff5a2a,emissiveIntensity:.55,roughness:.5});
+ const goldMat=new THREE.MeshStandardMaterial({color:0xf2b544,emissive:0xffb84d,emissiveIntensity:.8,roughness:.4});
+ for(let i=0;i<8;i++){
+  const ang=i/8*Math.PI*2+Math.PI/8;
+  for(let j=0;j<3;j++){
+   const lantern=new THREE.Group();
+   const body=new THREE.Mesh(new THREE.SphereGeometry(.30,14,10),lanternMat);body.scale.y=.82;lantern.add(body);
+   const capT=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,.09,10),goldMat);capT.position.y=.27;lantern.add(capT);
+   const capB=capT.clone();capB.position.y=-.27;lantern.add(capB);
+   const tassel=new THREE.Mesh(new THREE.CylinderGeometry(.025,.05,.30,6),goldMat);tassel.position.y=-.45;lantern.add(tassel);
+   const a=ang+(j-1)*.16,r=9.7+(j-1)*.9;
+   lantern.position.set(Math.cos(a)*r,3.1+j*.45,Math.sin(a)*r);
+   lantern.userData={baseY:lantern.position.y,phase:i*1.3+j*.9};
+   group.add(lantern);newYearLanterns.push(lantern);
+  }
+ }
+ // gold string lights around central island edge
+ const bulbGeo=new THREE.SphereGeometry(.085,8,6);
+ for(let i=0;i<56;i++){
+  const a=i/56*Math.PI*2;
+  const bulb=new THREE.Mesh(bulbGeo,goldMat);
+  bulb.position.set(Math.cos(a)*4.55,1.15+Math.sin(a*8)*.14,Math.sin(a)*4.55);
+  group.add(bulb);
+ }
+ // fireworks: cycling particle bursts above the islands
+ const colors=[0xffd93c,0xff6b9d,0x6be8ff,0xb28dff,0x7dff9a,0xff9a3c];
+ for(let k=0;k<6;k++){
+  const N=190,pos=new Float32Array(N*3),vel=[];
+  for(let i=0;i<N;i++){
+   const th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1),sp=1.9+Math.random()*1.5;
+   vel.push([Math.sin(ph)*Math.cos(th)*sp,Math.cos(ph)*sp,Math.sin(ph)*Math.sin(th)*sp]);
+  }
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const material=new THREE.PointsMaterial({color:colors[k],size:.26,transparent:true,opacity:1,depthWrite:false,blending:THREE.AdditiveBlending});
+  const points=new THREE.Points(geo,material);
+  const ang=k/6*Math.PI*2+.5;
+  points.userData={vel,offset:k*.85,cycle:3.4,center:new THREE.Vector3(Math.cos(ang)*8.6,7.6+(k%3)*1.1,Math.sin(ang)*8.6)};
+  group.add(points);fireworkBursts.push(points);
+ }
+ scene.add(group);newYearGroups.push(group);
+ group.visible=isNewYearPeriod();
+}
 function addFlyers(){
  const birdColors=[0xe8eef4,0xbcd2e8,0xf2d7c9,0x9fb6cc];
  for(let i=0;i<9;i++){
@@ -643,6 +697,23 @@ function animateLife(t){
   christmasSleigh.position.set(Math.cos(ang)*9.7,4.3+Math.sin(t*.9)*.35,Math.sin(ang)*9.7);
   christmasSleigh.rotation.y=Math.atan2(-Math.sin(ang),Math.cos(ang))-Math.PI/2;
   christmasSleigh.rotation.z=Math.sin(t*1.1)*.04;
+ }
+ for(const fw of fireworkBursts){
+  if(!fw.parent.visible)break;
+  const u=fw.userData,lt=((t+u.offset)%u.cycle),p=lt/1.9;
+  const pos=fw.geometry.attributes.position;
+  if(p>1){fw.material.opacity=0;continue;}
+  for(let i=0;i<u.vel.length;i++){
+   const v=u.vel[i],drag=1-.35*p;
+   pos.setXYZ(i,u.center.x+v[0]*lt*drag,u.center.y+v[1]*lt*drag-.85*lt*lt,u.center.z+v[2]*lt*drag);
+  }
+  pos.needsUpdate=true;
+  fw.material.opacity=p<.12?p/.12:1-(p-.12)/.88;
+ }
+ for(const l of newYearLanterns){
+  if(!l.parent.visible)break;
+  l.position.y=l.userData.baseY+Math.sin(t*1.2+l.userData.phase)*.14;
+  l.rotation.y=Math.sin(t*.7+l.userData.phase)*.25;
  }
  for(const a of animatedPeople){
   const ang=a.phase+t*a.speed*a.dir;
@@ -1174,13 +1245,14 @@ function autoDayNight(){
   const p=(mins-st.sunset)/(st.dusk-st.sunset);f=p;buildingOn=p>=1/3;bridgeOn=p>=2/3;}
  if(!manualDayNight)applyDayNight(f,buildingOn,bridgeOn);
  const show=isChristmasPeriod(now);christmasGroups.forEach(g=>g.visible=show);
+ const showNY=isNewYearPeriod(now);newYearGroups.forEach(g=>g.visible=showNY);
  const fmt=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.round(m%60)).padStart(2,'0');
  const el=document.querySelector('#sunInfo');
  if(el)el.textContent='臺中 今日日出 '+fmt(st.sunrise)+'・日落 '+fmt(st.sunset);
 }
 document.querySelector('#day').onclick=()=>{manualDayNight=true;applyDayNight(night?0:1);toastMsg(night?'夜間模式，發光玻璃橋點亮了':'日間模式');};
 document.querySelector('#statusCard').addEventListener('click',event=>{if(event.target.closest('[data-queue-query]'))refreshQueue();});
-scene.background=blendSkyTexture;setupWorld();addFlyers();addBoats();addChristmasDecor();autoDayNight();setInterval(autoDayNight,15000);if(isMobileUI()){resizeScene();setMobileHomeView();}refreshOfficeStatus();refreshSourceAudit();requestAnimationFrame(syncPanelBounds);setInterval(refreshOfficeStatus,60000);
+scene.background=blendSkyTexture;setupWorld();addFlyers();addBoats();addChristmasDecor();addNewYearDecor();autoDayNight();setInterval(autoDayNight,15000);if(isMobileUI()){resizeScene();setMobileHomeView();}refreshOfficeStatus();refreshSourceAudit();requestAnimationFrame(syncPanelBounds);setInterval(refreshOfficeStatus,60000);
 function resizeScene(){syncMobilePanelLayout();const r=document.querySelector('#app').getBoundingClientRect(),w=Math.max(1,Math.round(r.width||window.innerWidth)),h=Math.max(1,Math.round(r.height||window.innerHeight));camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,isMobileUI()?1.25:1.6));renderer.setSize(w,h);composer.setSize(w,h);labelRenderer.setSize(w,h);webglDetails.canvasWidth=renderer.domElement.width;webglDetails.canvasHeight=renderer.domElement.height;}
 let mobileResizeTimer=0,lastMobileLandscape=isMobileLandscape();function handleMobileResize(){const nowMobile=isMobileUI(),nowLandscape=isMobileLandscape(),viewportChanged=nowMobile!==wasMobileViewport,orientationChanged=nowMobile&&nowLandscape!==lastMobileLandscape;if(viewportChanged){if(!nowMobile){camera.fov=42;camera.position.set(0,15.5,28);controls.target.set(0,0,0);controls.maxDistance=43;mobileFocusedGroup=null;mobileUserMoved=false;}wasMobileViewport=nowMobile;}lastMobileLandscape=nowLandscape;syncMobilePanelLayout();resizeScene();syncPanelBounds();clearTimeout(mobileResizeTimer);if(nowMobile&&(orientationChanged||viewportChanged||!mobileUserMoved)){mobileResizeTimer=setTimeout(()=>{syncMobilePanelLayout();resizeScene();syncPanelBounds();if(mobileFocusedGroup)flyToIsland(mobileFocusedGroup,true);else setMobileHomeView();},180);}} window.addEventListener('resize',handleMobileResize);window.visualViewport?.addEventListener('resize',handleMobileResize);window.addEventListener('orientationchange',()=>setTimeout(handleMobileResize,120));
 let renderFailureReported=false;function loop(){requestAnimationFrame(loop);animateTween();animateLife(performance.now()/1000);controls.update();try{composer.render();labelRenderer.render(scene,camera)}catch(error){if(!renderFailureReported){renderFailureReported=true;webglAlert.textContent='3D 場景繪製失敗，請重新載入頁面。';webglAlert.style.display='block';console.error('[戶政服務島] 場景繪製失敗',error,window.__hukou3DCheck())}}}loop();
