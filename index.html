@@ -630,14 +630,14 @@ function addNewYearDecor(){
   const ang=i/8*Math.PI*2+Math.PI/8;
   const f=makeFlag(.92,.61,1.55);
   const r=6.7,off=.58;
-  f.position.set(Math.cos(ang)*r-Math.sin(ang)*off,.75,Math.sin(ang)*r+Math.cos(ang)*off);
+  f.position.set(Math.cos(ang)*r-Math.sin(ang)*off,.38,Math.sin(ang)*r+Math.cos(ang)*off);
   f.rotation.y=-ang+Math.PI/2;
   orbitFlags.add(f);
  }
  for(let i=0;i<8;i++){
   const ang=i/8*Math.PI*2+Math.PI/8;
   const f=makeFlag(1.0,.67,1.8);
-  f.position.set(Math.cos(ang)*10.65,.60,Math.sin(ang)*10.65);
+  f.position.set(Math.cos(ang)*10.72,.38,Math.sin(ang)*10.72);
   f.rotation.y=-ang+Math.PI/2;
   orbitFlags.add(f);
  }
