@@ -627,18 +627,18 @@ function addNewYearDecor(){
   group.add(f);
  }
  for(let i=0;i<8;i++){
-  const ang=i/8*Math.PI*2+Math.PI/8;
+  const ang=i*Math.PI/4;
   const f=makeFlag(.92,.61,1.55);
   const r=6.7,off=.27;
-  f.position.set(Math.cos(ang)*r-Math.sin(ang)*off,.38,Math.sin(ang)*r+Math.cos(ang)*off);
-  f.rotation.y=-ang+Math.PI/2;
+  f.position.set(Math.sin(ang)*r+Math.cos(ang)*off,.38,Math.cos(ang)*r-Math.sin(ang)*off);
+  f.rotation.y=ang;
   orbitFlags.add(f);
  }
  for(let i=0;i<8;i++){
-  const ang=i/8*Math.PI*2+Math.PI/8;
+  const ang=i*Math.PI/4;
   const f=makeFlag(1.0,.67,1.8);
-  f.position.set(Math.cos(ang)*10.72,.38,Math.sin(ang)*10.72);
-  f.rotation.y=-ang+Math.PI/2;
+  f.position.set(Math.sin(ang)*10.72,.38,Math.cos(ang)*10.72);
+  f.rotation.y=ang;
   orbitFlags.add(f);
  }
  // gold string lights around central island edge
