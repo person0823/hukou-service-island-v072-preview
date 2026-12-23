@@ -586,7 +586,7 @@ function addChristmasDecor(){
   const rein=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,2.1,5),darkBrown);
   rein.position.set(1.55,1.35,rz*.62);rein.rotation.z=Math.PI/2-.12;rein.rotation.y=rz>0?.16:-.16;sleigh.add(rein);
  }
- sleigh.scale.setScalar(.68);scene.add(sleigh);christmasSleigh=sleigh;christmasGroups.push(sleigh);
+ sleigh.scale.setScalar(.9);scene.add(sleigh);christmasSleigh=sleigh;christmasGroups.push(sleigh);
  const show=isChristmasPeriod();christmasGroups.forEach(g=>g.visible=show);
 }
 function addFlyers(){
@@ -639,8 +639,8 @@ function animateLife(t){
   christmasLightMats.forEach(m=>m.emissiveIntensity=1.0+.9*Math.sin(t*3.2+m.userData.phase));
  }
  if(christmasSleigh&&christmasSleigh.visible){
-  const ang=t*.07;
-  christmasSleigh.position.set(Math.cos(ang)*19,9.6+Math.sin(t*.9)*.45,Math.sin(ang)*19);
+  const ang=t*.09;
+  christmasSleigh.position.set(Math.cos(ang)*9.7,4.3+Math.sin(t*.9)*.35,Math.sin(ang)*9.7);
   christmasSleigh.rotation.y=Math.atan2(-Math.sin(ang),Math.cos(ang))-Math.PI/2;
   christmasSleigh.rotation.z=Math.sin(t*1.1)*.04;
  }
