@@ -599,7 +599,7 @@ function addChristmasDecor(){
 const newYearGroups=[];const fireworkBursts=[];const newYearLanterns=[];
 function isNewYearPeriod(date=new Date()){if(festivalOverride)return festivalOverride==='newyear';const m=date.getMonth(),d=date.getDate();return (m===11&&d>=29)||(m===0&&d<=3);}
 function addNewYearDecor(){
- const group=new THREE.Group();
+ const group=new THREE.Group();const orbitFlags=new THREE.Group();
  const goldMat=new THREE.MeshStandardMaterial({color:0xf2b544,emissive:0xffb84d,emissiveIntensity:.8,roughness:.4});
  // ROC flags: both sides in front of the office, one on each radial bridge railing
  const fc=document.createElement('canvas');fc.width=600;fc.height=400;const fx=fc.getContext('2d');
@@ -632,14 +632,14 @@ function addNewYearDecor(){
   const r=6.7,off=.58;
   f.position.set(Math.cos(ang)*r-Math.sin(ang)*off,.75,Math.sin(ang)*r+Math.cos(ang)*off);
   f.rotation.y=-ang+Math.PI/2;
-  group.add(f);
+  orbitFlags.add(f);
  }
  for(let i=0;i<8;i++){
   const ang=i/8*Math.PI*2+Math.PI/8;
   const f=makeFlag(1.0,.67,1.8);
   f.position.set(Math.cos(ang)*10.65,.60,Math.sin(ang)*10.65);
   f.rotation.y=-ang+Math.PI/2;
-  group.add(f);
+  orbitFlags.add(f);
  }
  // gold string lights around central island edge
  const bulbGeo=new THREE.SphereGeometry(.085,8,6);
@@ -664,8 +664,8 @@ function addNewYearDecor(){
   points.userData={vel,offset:k*.85,cycle:3.4,center:new THREE.Vector3(Math.cos(ang)*8.6,7.6+(k%3)*1.1,Math.sin(ang)*8.6)};
   group.add(points);fireworkBursts.push(points);
  }
- scene.add(group);newYearGroups.push(group);
- group.visible=isNewYearPeriod();
+ scene.add(group);orbitGroup.add(orbitFlags);newYearGroups.push(group,orbitFlags);
+ const show=isNewYearPeriod();group.visible=show;orbitFlags.visible=show;
 }
 function addFlyers(){
  const birdColors=[0xe8eef4,0xbcd2e8,0xf2d7c9,0x9fb6cc];
