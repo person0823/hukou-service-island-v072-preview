@@ -129,7 +129,7 @@ body{background:#173f56}#app{position:fixed;inset:0}canvas{display:block}
  if(newyear){
   var g=document.getElementById('festivalGreeting');g.textContent='🎆 新年快樂';g.style.display='block';
   document.getElementById('welcomeGreeting').textContent='🎆 新年快樂';
-  document.getElementById('welcomeDecor').textContent='🎆 ✨ 🎉 🧨 🏮';
+  document.getElementById('welcomeDecor').textContent='🎆 ✨ 🎉 🇹🇼';
  }else if(christmas){
   var g=document.getElementById('festivalGreeting');g.textContent='🎄 聖誕節快樂';g.style.display='block';
   document.getElementById('welcomeGreeting').textContent='🎄 聖誕節快樂';
@@ -600,22 +600,39 @@ const newYearGroups=[];const fireworkBursts=[];const newYearLanterns=[];
 function isNewYearPeriod(date=new Date()){if(festivalOverride)return festivalOverride==='newyear';const m=date.getMonth(),d=date.getDate();return (m===11&&d>=29)||(m===0&&d<=3);}
 function addNewYearDecor(){
  const group=new THREE.Group();
- // red lanterns bobbing above each outer island
- const lanternMat=new THREE.MeshStandardMaterial({color:0xd93a2b,emissive:0xff5a2a,emissiveIntensity:.55,roughness:.5});
  const goldMat=new THREE.MeshStandardMaterial({color:0xf2b544,emissive:0xffb84d,emissiveIntensity:.8,roughness:.4});
+ // ROC flags: both sides in front of the office, one on each radial bridge railing
+ const fc=document.createElement('canvas');fc.width=600;fc.height=400;const fx=fc.getContext('2d');
+ fx.fillStyle='#d92735';fx.fillRect(0,0,600,400);fx.fillStyle='#173a78';fx.fillRect(0,0,300,200);
+ fx.beginPath();for(let k=0;k<24;k++){const a=-Math.PI/2+k*Math.PI/12,r=k%2?48:62;const x=150+Math.cos(a)*r,y=100+Math.sin(a)*r;k?fx.lineTo(x,y):fx.moveTo(x,y)}
+ fx.closePath();fx.fillStyle='#fff';fx.fill();fx.beginPath();fx.arc(150,100,34,0,7);fx.fillStyle='#173a78';fx.fill();
+ fx.beginPath();fx.arc(150,100,25,0,7);fx.fillStyle='#fff';fx.fill();
+ const flagTex=new THREE.CanvasTexture(fc);flagTex.colorSpace=THREE.SRGBColorSpace;
+ const flagMat=new THREE.MeshStandardMaterial({map:flagTex,side:THREE.DoubleSide,roughness:.8});
+ const poleMat=mat(0xd8dde2,.4);
+ function makeFlag(w,h,poleH){
+  const g=new THREE.Group();
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.03,.035,poleH,8),poleMat);pole.position.y=poleH/2;g.add(pole);
+  const ball=new THREE.Mesh(new THREE.SphereGeometry(.06,10,8),goldMat);ball.position.y=poleH+.05;g.add(ball);
+  const cloth=new THREE.Mesh(new THREE.PlaneGeometry(w,h,8,1),flagMat);
+  cloth.position.set(w/2+.03,poleH-h/2-.08,0);g.add(cloth);
+  g.userData.cloth=cloth;g.userData.phase=Math.random()*6;
+  newYearLanterns.push(g);
+  return g;
+ }
+ for(const sx of [-1.7,1.7]){
+  const f=makeFlag(1.3,.87,2.7);
+  f.position.set(sx,.55,2.35);f.rotation.y=sx<0?.35:-.35+Math.PI;
+  if(sx>0)f.rotation.y=Math.PI-.35;
+  group.add(f);
+ }
  for(let i=0;i<8;i++){
   const ang=i/8*Math.PI*2+Math.PI/8;
-  for(let j=0;j<3;j++){
-   const lantern=new THREE.Group();
-   const body=new THREE.Mesh(new THREE.SphereGeometry(.30,14,10),lanternMat);body.scale.y=.82;lantern.add(body);
-   const capT=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,.09,10),goldMat);capT.position.y=.27;lantern.add(capT);
-   const capB=capT.clone();capB.position.y=-.27;lantern.add(capB);
-   const tassel=new THREE.Mesh(new THREE.CylinderGeometry(.025,.05,.30,6),goldMat);tassel.position.y=-.45;lantern.add(tassel);
-   const a=ang+(j-1)*.16,r=9.7+(j-1)*.9;
-   lantern.position.set(Math.cos(a)*r,3.1+j*.45,Math.sin(a)*r);
-   lantern.userData={baseY:lantern.position.y,phase:i*1.3+j*.9};
-   group.add(lantern);newYearLanterns.push(lantern);
-  }
+  const f=makeFlag(.92,.61,1.55);
+  const r=6.7,off=.58;
+  f.position.set(Math.cos(ang)*r-Math.sin(ang)*off,.75,Math.sin(ang)*r+Math.cos(ang)*off);
+  f.rotation.y=-ang+Math.PI/2;
+  group.add(f);
  }
  // gold string lights around central island edge
  const bulbGeo=new THREE.SphereGeometry(.085,8,6);
@@ -712,8 +729,9 @@ function animateLife(t){
  }
  for(const l of newYearLanterns){
   if(!l.parent.visible)break;
-  l.position.y=l.userData.baseY+Math.sin(t*1.2+l.userData.phase)*.14;
-  l.rotation.y=Math.sin(t*.7+l.userData.phase)*.25;
+  const cloth=l.userData.cloth,pos=cloth.geometry.attributes.position;
+  for(let i=0;i<pos.count;i++){const x=pos.getX(i);pos.setZ(i,Math.sin(t*4+l.userData.phase+x*3)*.07*(x/cloth.geometry.parameters.width+.5));}
+  pos.needsUpdate=true;
  }
  for(const a of animatedPeople){
   const ang=a.phase+t*a.speed*a.dir;
