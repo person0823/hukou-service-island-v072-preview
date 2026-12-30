@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>戶政服務島 v0.76｜服務資訊整合</title>
+<title>戶政服務島 v0.77｜服務資訊整合</title>
 <style>
 :root{--ink:#19324d;--muted:#6d7d8c;--panel:rgba(255,255,255,.94);--line:#dfe7ec;--sea:#24566e}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink)}
@@ -116,7 +116,7 @@ button:focus-visible,a:focus-visible,input[type=checkbox]:focus-visible,.service
 <body>
 <div id="app"></div>
 <div id="top">
-  <div class="brandGroup"><div class="brand"><b class="brandTitle">🏝️ 戶政服務島 <small>非官方</small></b><span>從生活需求找到戶政服務｜v0.76</span><div id="festivalGreeting"></div></div><div id="statusCard" class="statusCard" role="region" aria-label="服務狀態與等待人數"></div></div>
+  <div class="brandGroup"><div class="brand"><b class="brandTitle">🏝️ 戶政服務島 <small>非官方</small></b><span>從生活需求找到戶政服務｜v0.77</span><div id="festivalGreeting"></div></div><div id="statusCard" class="statusCard" role="region" aria-label="服務狀態與等待人數"></div></div>
   <form class="search" id="search"><input id="q" type="search" enterkeyhint="search" aria-label="搜尋戶政服務" placeholder="想找什麼？例如：搬家、身分證、寶寶出生…"><button>搜尋</button></form>
   <div class="controls"><button id="home">↗ 全景</button><button id="day">☾ 夜景</button></div>
 </div>
@@ -177,7 +177,7 @@ import {RenderPass} from "three/addons/postprocessing/RenderPass.js";
 import {UnrealBloomPass} from "three/addons/postprocessing/UnrealBloomPass.js";
 import {OutputPass} from "three/addons/postprocessing/OutputPass.js";
 import {serviceGuides,sourcePriority} from "./service-data-v0_63.js";
-import {officeData,getOfficeStatus,getDaySchedule,addDaysInTaipei} from "./office-data-v0_50.js";
+import {officeData,getOfficeStatus,getUpcomingNotice,getDaySchedule,addDaysInTaipei} from "./office-data-v0_51.js";
 // SOURCE_AUDIT_DATA_BEGIN
 const sourceAuditData={"sources":[{"id":"taichung-eservices","lastSuccessDate":"2026-11-30"},{"id":"ris","lastSuccessDate":"2026-11-29"},{"id":"taiping-office","lastSuccessDate":"2026-11-30"},{"id":"taiping-facebook","lastSuccessDate":null},{"id":"government-calendar","lastSuccessDate":"2026-11-30"},{"id":"service-content-review","lastSuccessDate":"2026-11-30"}]};
 // SOURCE_AUDIT_DATA_END
@@ -283,7 +283,7 @@ let activeIsland=null;let tween=null;let night=false;let birthChecklist={checked
 function escapeStatusText(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function statusDetailsHTML(status){
  const pill=`<span class="statusPill ${status.status}"><i class="statusLight ${status.light||'gray'}"></i>${escapeStatusText(status.label)}</span>`;
- if(!status.notice)return `${pill}<p>${escapeStatusText(status.message)}</p>`;
+ if(!status.notice){const up=getUpcomingNotice(new Date());const upHTML=up?`<div class="officeStatusNotice"><b>即將公告：${escapeStatusText(up.title)}</b><br>原因：${escapeStatusText(up.cause)}<br>影響：${escapeStatusText(up.affected)}</div>`:'';return `${pill}<p>${escapeStatusText(status.message)}</p>${upHTML}`;}
  const n=status.notice;
  return `${pill}<div class="officeStatusNotice"><b>${escapeStatusText(n.title)}</b><br>原因：${escapeStatusText(n.cause)}<br>影響：${escapeStatusText(n.affected)}<br>有效期間：${escapeStatusText(n.validFrom.slice(0,10))} 至 ${escapeStatusText(n.validUntil.slice(0,10))}</div>`;
 }
