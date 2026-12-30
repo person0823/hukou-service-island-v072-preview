@@ -283,7 +283,7 @@ let activeIsland=null;let tween=null;let night=false;let birthChecklist={checked
 function escapeStatusText(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function statusDetailsHTML(status){
  const pill=`<span class="statusPill ${status.status}"><i class="statusLight ${status.light||'gray'}"></i>${escapeStatusText(status.label)}</span>`;
- if(!status.notice){const up=getUpcomingNotice(new Date());const upHTML=up?`<div class="officeStatusNotice"><b>即將公告：${escapeStatusText(up.title)}</b><br>原因：${escapeStatusText(up.cause)}<br>影響：${escapeStatusText(up.affected)}</div>`:'';return `${pill}<p>${escapeStatusText(status.message)}</p>${upHTML}`;}
+ if(!status.notice){const up=getUpcomingNotice(new Date());const upHTML=up?`<div class="officeStatusNotice"><b>公告：${escapeStatusText(up.title)}</b><br>原因：${escapeStatusText(up.cause)}</div>`:'';return `${pill}<p>${escapeStatusText(status.message)}</p>${upHTML}`;}
  const n=status.notice;
  return `${pill}<div class="officeStatusNotice"><b>${escapeStatusText(n.title)}</b><br>原因：${escapeStatusText(n.cause)}<br>影響：${escapeStatusText(n.affected)}<br>有效期間：${escapeStatusText(n.validFrom.slice(0,10))} 至 ${escapeStatusText(n.validUntil.slice(0,10))}</div>`;
 }
